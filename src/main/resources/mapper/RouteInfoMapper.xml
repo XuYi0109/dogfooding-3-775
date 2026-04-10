@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.chargingstation.mapper.RouteInfoMapper">
+    
+    <resultMap id="RouteInfoResultMap" type="com.example.chargingstation.entity.RouteInfo">
+        <id column="id" property="id" />
+        <result column="from_area_id" property="fromAreaId" />
+        <result column="to_area_id" property="toAreaId" />
+        <result column="distance" property="distance" />
+        <result column="estimated_time" property="estimatedTime" />
+        <result column="route_type" property="routeType" />
+        <result column="created_time" property="createdTime" />
+        <result column="updated_time" property="updatedTime" />
+    </resultMap>
+    
+</mapper>

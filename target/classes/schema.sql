@@ -1,0 +1,49 @@
+-- 创建数据库
+CREATE DATABASE IF NOT EXISTS charging_station_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE charging_station_db;
+
+-- 区域表
+CREATE TABLE IF NOT EXISTS area (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '区域ID',
+    area_name VARCHAR(100) NOT NULL COMMENT '区域名称',
+    area_code VARCHAR(20) NOT NULL UNIQUE COMMENT '区域编码',
+    latitude DECIMAL(10, 6) NOT NULL COMMENT '纬度',
+    longitude DECIMAL(10, 6) NOT NULL COMMENT '经度',
+    radius DECIMAL(8, 2) NOT NULL COMMENT '区域半径(公里)',
+    created_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='区域信息表';
+
+-- 充电桩表
+CREATE TABLE IF NOT EXISTS charging_station (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '充电桩ID',
+    station_name VARCHAR(100) NOT NULL COMMENT '充电桩名称',
+    station_code VARCHAR(20) NOT NULL UNIQUE COMMENT '充电桩编码',
+    area_id BIGINT NOT NULL COMMENT '所属区域ID',
+    address VARCHAR(200) NOT NULL COMMENT '详细地址',
+    latitude DECIMAL(10, 6) NOT NULL COMMENT '纬度',
+    longitude DECIMAL(10, 6) NOT NULL COMMENT '经度',
+    total_slots INT NOT NULL DEFAULT 0 COMMENT '总充电位数量',
+    available_slots INT NOT NULL DEFAULT 0 COMMENT '可用充电位数量',
+    power_type ENUM('AC', 'DC', 'BOTH') NOT NULL DEFAULT 'AC' COMMENT '充电类型',
+    status ENUM('NORMAL', 'MAINTENANCE', 'CLOSED') NOT NULL DEFAULT 'NORMAL' COMMENT '状态',
+    created_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    FOREIGN KEY (area_id) REFERENCES area(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='充电桩信息表';
+
+-- 路程信息表
+CREATE TABLE IF NOT EXISTS route_info (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '路程ID',
+    from_area_id BIGINT NOT NULL COMMENT '出发区域ID',
+    to_area_id BIGINT NOT NULL COMMENT '目标区域ID',
+    distance DECIMAL(8, 2) NOT NULL COMMENT '距离(公里)',
+    estimated_time INT NOT NULL COMMENT '预计时间(分钟)',
+    route_type ENUM('DRIVING', 'WALKING', 'BICYCLING') NOT NULL DEFAULT 'DRIVING' COMMENT '路程类型',
+    created_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    FOREIGN KEY (from_area_id) REFERENCES area(id) ON DELETE CASCADE,
+    FOREIGN KEY (to_area_id) REFERENCES area(id) ON DELETE CASCADE,
+    UNIQUE KEY uk_from_to_type (from_area_id, to_area_id, route_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='路程信息表';
